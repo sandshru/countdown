@@ -193,6 +193,17 @@
       50%       { opacity: 0.1; }
     }
 
+    /* ── Border frame ── */
+    .border-outer {
+      padding: 14px;
+      background: #111111;
+    }
+
+    .border-inner {
+      padding: 8px;
+      background: #1e2a3a;
+    }
+
     /* ── Responsive ── */
     @media (max-width: 540px) {
       .header {
@@ -213,6 +224,8 @@
   </style>
 </head>
 <body>
+  <div class="border-outer" id="borderOuter">
+  <div class="border-inner" id="borderInner">
   <div class="board">
 
     <div class="header">
@@ -261,6 +274,8 @@
     </div>
 
   </div>
+  </div>
+  </div>
 
   <script>
     'use strict';
@@ -275,6 +290,8 @@
       deadline:         '2027-01-01T00:00:00',
       timezone:         'Europe/London',
       description:      "The next chapter in Britain's railway history begins.",
+      borderColour1:    '#111111',
+      borderColour2:    '#1e2a3a',
     };
 
     let cfg = { ...DEFAULTS };
@@ -292,6 +309,9 @@
     }
 
     function applyConfig() {
+      document.getElementById('borderOuter').style.background = cfg.borderColour1 || '#111111';
+      document.getElementById('borderInner').style.background = cfg.borderColour2 || '#1e2a3a';
+
       document.getElementById('stationName').textContent     = cfg.stationName;
       document.getElementById('eventSubheading').textContent = cfg.eventName;
 

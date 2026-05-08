@@ -11,6 +11,8 @@
     deadline:         '2027-01-01T00:00:00',
     timezone:         'Europe/London',
     description:      'The countdown is live.',
+    borderColour1:    '#111111',
+    borderColour2:    '#1e2a3a',
   };
 
   const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -23,6 +25,9 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :host { display: block; font-family: 'VT323', 'Courier New', monospace; }
+
+    .border-outer { padding: 14px; background: #111111; }
+    .border-inner  { padding: 8px;  background: #1e2a3a; }
 
     .board { width: 100%; background: #050505; color: #f5a623; border-bottom: 2px solid #1c1c1c; overflow: hidden; }
 
@@ -66,6 +71,8 @@
   `;
 
   const TEMPLATE = `
+    <div class="border-outer" id="borderOuter">
+    <div class="border-inner" id="borderInner">
     <div class="board">
       <div class="header">
         <div class="header-left">
@@ -96,6 +103,8 @@
       <div class="marquee-wrap" id="marqueeWrap">
         <div class="marquee-track" id="marqueeTrack"></div>
       </div>
+    </div>
+    </div>
     </div>
   `;
 
@@ -138,6 +147,9 @@
 
     _applyConfig() {
       const c = this._cfg;
+      this._el('borderOuter').style.background = c.borderColour1 || '#111111';
+      this._el('borderInner').style.background = c.borderColour2 || '#1e2a3a';
+
       this._el('stationName').textContent     = c.stationName;
       this._el('eventSubheading').textContent = c.eventName;
 

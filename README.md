@@ -65,6 +65,8 @@ Edit `config.json` and push. The widget polls every 60 seconds — no redeployme
 | `originalDeadline` | The original target — **do not change this** |
 | `deadline` | The current target — update this when the deadline changes |
 | `description` | Scrolling marquee text |
+| `borderColour1` | Outer border colour (any CSS colour value) |
+| `borderColour2` | Inner border colour (any CSS colour value) |
 
 **Status logic:** if `deadline` is later than `originalDeadline`, the widget switches from **ON TIME** (green) to **DELAYED +Xd Yh** (red) automatically.
 
