@@ -1,0 +1,15 @@
+:root, :host {
+  --colour-text:       #f5a623;
+  --colour-text-dim:   #b07010;
+  --colour-text-dark:  #6a3e08;
+  --colour-glow:       rgba(245, 166, 35, 0.45);
+  --colour-glow-soft:  rgba(245, 166, 35, 0.12);
+  --colour-ok:         #00cc44;
+  --colour-delayed:    #ff4040;
+  --colour-bg:         #050505;
+  --colour-bg-alt:     #070707;
+  --colour-bg-marquee: #030303;
+  --colour-divider:    #1c1c1c;
+  --colour-border-1:   #111111;
+  --colour-border-2:   #1e2a3a;
+}

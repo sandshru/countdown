@@ -2,7 +2,9 @@
   'use strict';
 
   const DEFAULT_CONFIG_URL = 'https://sandshru.github.io/countdown/config.json';
-  const POLL_MS = 60_000;
+  const BASE_URL           = 'https://sandshru.github.io/countdown/';
+  const POLL_MS            = 60_000;
+  const ALLOWED_THEMES     = ['amber', 'white', 'green'];
 
   const DEFAULTS = {
     eventName:        'Countdown',
@@ -11,53 +13,72 @@
     deadline:         '2027-01-01T00:00:00',
     timezone:         'Europe/London',
     description:      'The countdown is live.',
-    borderColour1:    '#111111',
-    borderColour2:    '#1e2a3a',
+    theme:            'amber',
+    textColour:       null,
+    borderColour1:    null,
+    borderColour2:    null,
   };
 
   const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   function p2(n) { return String(n).padStart(2, '0'); }
 
+  // Structural CSS only — colours come entirely from the loaded theme file.
+  // Amber values are defined here as fallbacks in case the theme file fails to load.
   const STYLES = `
     @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    :host { display: block; font-family: 'VT323', 'Courier New', monospace; }
+    :host {
+      display: block;
+      font-family: 'VT323', 'Courier New', monospace;
+      /* Amber fallbacks — overridden by theme <link> that follows in the shadow root */
+      --colour-text:       #f5a623;
+      --colour-text-dim:   #b07010;
+      --colour-text-dark:  #6a3e08;
+      --colour-glow:       rgba(245, 166, 35, 0.45);
+      --colour-glow-soft:  rgba(245, 166, 35, 0.12);
+      --colour-ok:         #00cc44;
+      --colour-delayed:    #ff4040;
+      --colour-bg:         #050505;
+      --colour-bg-alt:     #070707;
+      --colour-bg-marquee: #030303;
+      --colour-divider:    #1c1c1c;
+      --colour-border-1:   #111111;
+      --colour-border-2:   #1e2a3a;
+    }
 
-    .border-outer { padding: 14px; background: #111111; }
-    .border-inner  { padding: 8px;  background: #1e2a3a; }
+    .border-outer { padding: 14px; background: var(--colour-border-1); }
+    .border-inner  { padding: 8px;  background: var(--colour-border-2); }
 
-    .board { width: 100%; background: #050505; color: #f5a623; border-bottom: 2px solid #1c1c1c; overflow: hidden; }
+    .board { width: 100%; background: var(--colour-bg); color: var(--colour-text); border-bottom: 2px solid var(--colour-divider); overflow: hidden; }
 
-    .header { display: flex; justify-content: space-between; align-items: flex-start; padding: 12px 28px; background: #070707; border-bottom: 1px solid #1c1c1c; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; padding: 12px 28px; background: var(--colour-bg-alt); border-bottom: 1px solid var(--colour-divider); }
     .header-left { display: flex; align-items: flex-start; gap: 14px; }
-    .led { width: 10px; height: 10px; border-radius: 50%; background: #f5a623; box-shadow: 0 0 8px #f5a623, 0 0 16px rgba(245,166,35,0.4); margin-top: 7px; flex-shrink: 0; }
-    .station-name { font-size: clamp(24px, 3.8vw, 40px); line-height: 1.1; letter-spacing: 4px; text-shadow: 0 0 10px rgba(245,166,35,0.45); }
-    .event-subheading { font-size: clamp(15px, 2vw, 24px); color: #b07010; letter-spacing: 1px; margin-top: 2px; }
+    .led { width: 10px; height: 10px; border-radius: 50%; background: var(--colour-text); box-shadow: 0 0 8px var(--colour-text), 0 0 16px var(--colour-glow); margin-top: 7px; flex-shrink: 0; }
+    .station-name { font-size: clamp(24px, 3.8vw, 40px); line-height: 1.1; letter-spacing: 4px; text-shadow: 0 0 10px var(--colour-glow); }
+    .event-subheading { font-size: clamp(15px, 2vw, 24px); color: var(--colour-text-dim); letter-spacing: 1px; margin-top: 2px; }
     .header-right { text-align: right; padding-top: 2px; }
-    .current-date { font-size: clamp(15px, 2vw, 22px); color: #b07010; letter-spacing: 1px; }
-    .current-time { font-size: clamp(24px, 3.2vw, 36px); letter-spacing: 3px; text-shadow: 0 0 8px rgba(245,166,35,0.45); }
+    .current-date { font-size: clamp(15px, 2vw, 22px); color: var(--colour-text-dim); letter-spacing: 1px; }
+    .current-time { font-size: clamp(24px, 3.2vw, 36px); letter-spacing: 3px; text-shadow: 0 0 8px var(--colour-glow); }
 
-    .countdown-area { display: flex; border-bottom: 1px solid #1c1c1c; }
+    .countdown-area { display: flex; border-bottom: 1px solid var(--colour-divider); }
     .countdown-unit { flex: 1; text-align: center; padding: 18px 12px 14px; }
-    .countdown-unit + .countdown-unit { border-left: 1px solid #1c1c1c; }
-    .unit-label { font-size: clamp(14px, 2vw, 20px); color: #6a3e08; letter-spacing: 5px; margin-bottom: 4px; }
-    .unit-value { font-size: clamp(60px, 12vw, 130px); line-height: 0.9; text-shadow: 0 0 8px rgba(245,166,35,0.45), 0 0 24px rgba(245,166,35,0.12); }
+    .countdown-unit + .countdown-unit { border-left: 1px solid var(--colour-divider); }
+    .unit-label { font-size: clamp(14px, 2vw, 20px); color: var(--colour-text-dark); letter-spacing: 5px; margin-bottom: 4px; }
+    .unit-value { font-size: clamp(60px, 12vw, 130px); line-height: 0.9; text-shadow: 0 0 8px var(--colour-glow), 0 0 24px var(--colour-glow-soft); }
 
-    .info-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 28px; background: #070707; border-top: 1px solid #1c1c1c; border-bottom: 1px solid #1c1c1c; }
-    .until-text { font-size: clamp(15px, 2vw, 22px); color: #b07010; letter-spacing: 1px; }
+    .info-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 28px; background: var(--colour-bg-alt); border-top: 1px solid var(--colour-divider); border-bottom: 1px solid var(--colour-divider); }
+    .until-text { font-size: clamp(15px, 2vw, 22px); color: var(--colour-text-dim); letter-spacing: 1px; }
     .status-badge { display: flex; align-items: center; gap: 8px; font-size: clamp(17px, 2.2vw, 26px); letter-spacing: 2px; }
-    .status-badge.on-time { color: #00cc44; }
-    .status-badge.delayed { color: #ff4040; }
+    .status-badge.on-time { color: var(--colour-ok); }
+    .status-badge.delayed { color: var(--colour-delayed); }
     .status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 6px currentColor; flex-shrink: 0; }
 
-    .marquee-wrap { overflow: hidden; background: #030303; padding: 7px 0; }
-    .marquee-track { display: inline-block; white-space: nowrap; padding-left: 100%; font-size: clamp(15px, 2vw, 21px); color: #b07010; letter-spacing: 1px; animation: scroll-left 50s linear infinite; }
-
+    .marquee-wrap { overflow: hidden; background: var(--colour-bg-marquee); padding: 7px 0; }
+    .marquee-track { display: inline-block; white-space: nowrap; padding-left: 100%; font-size: clamp(15px, 2vw, 21px); color: var(--colour-text-dim); letter-spacing: 1px; animation: scroll-left 50s linear infinite; }
     @keyframes scroll-left { from { transform: translateX(0); } to { transform: translateX(-100%); } }
-
     .marquee-wrap.flickering { animation: flicker 0.12s steps(2, end) 5; }
     @keyframes flicker { 0%, 100% { opacity: 1; } 50% { opacity: 0.1; } }
 
@@ -112,13 +133,24 @@
     constructor() {
       super();
       this._root = this.attachShadow({ mode: 'open' });
-      this._cfg = { ...DEFAULTS };
+      this._cfg  = { ...DEFAULTS };
       this._intervals = [];
+      this._activeTheme = null;
     }
 
     connectedCallback() {
       const configUrl = this.getAttribute('config-url') || DEFAULT_CONFIG_URL;
-      this._root.innerHTML = `<style>${STYLES}</style>${TEMPLATE}`;
+
+      // Determine initial theme from attribute or default; config.json may update it
+      const initTheme = this._resolveTheme(this.getAttribute('theme') || 'amber');
+
+      // Inject styles then theme link (link comes after style so it overrides fallbacks)
+      this._root.innerHTML =
+        `<style>${STYLES}</style>` +
+        `<link id="themeLink" rel="stylesheet" href="${BASE_URL}themes/${initTheme}.css">` +
+        TEMPLATE;
+
+      this._activeTheme = initTheme;
 
       this._applyConfig();
       this._fetchConfig(configUrl);
@@ -135,6 +167,10 @@
 
     _el(id) { return this._root.getElementById(id); }
 
+    _resolveTheme(name) {
+      return ALLOWED_THEMES.includes(name) ? name : 'amber';
+    }
+
     async _fetchConfig(url) {
       try {
         const res = await fetch(url + '?t=' + Date.now());
@@ -147,8 +183,25 @@
 
     _applyConfig() {
       const c = this._cfg;
-      this._el('borderOuter').style.background = c.borderColour1 || '#111111';
-      this._el('borderInner').style.background = c.borderColour2 || '#1e2a3a';
+
+      // Theme: element attribute > config.json > default
+      const theme = this._resolveTheme(this.getAttribute('theme') || c.theme || 'amber');
+      if (theme !== this._activeTheme) {
+        this._el('themeLink').href = BASE_URL + 'themes/' + theme + '.css';
+        this._activeTheme = theme;
+      }
+
+      // Individual colour overrides applied as inline custom properties on the host element.
+      // Inline styles on :host have higher specificity than :host rules in the theme file.
+      const overrides = [
+        ['--colour-text',     c.textColour],
+        ['--colour-border-1', c.borderColour1],
+        ['--colour-border-2', c.borderColour2],
+      ];
+      for (const [prop, val] of overrides) {
+        if (val) this.style.setProperty(prop, val);
+        else     this.style.removeProperty(prop);
+      }
 
       this._el('stationName').textContent     = c.stationName;
       this._el('eventSubheading').textContent = c.eventName;

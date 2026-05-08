@@ -43,6 +43,34 @@ To point at a different config source:
 
 ---
 
+## Theming
+
+Three built-in themes are available:
+
+| Theme | Description |
+|---|---|
+| `amber` | Classic amber dot-matrix on black (default) |
+| `white` | White/grey text on black — pairs well with coloured borders |
+| `green` | Green matrix style on near-black |
+
+Set in `config.json` as `"theme": "white"`, or override per-embed:
+
+**iframe** — append `?theme=white` to the src URL:
+```html
+<iframe src="https://sandshru.github.io/countdown/?theme=white" ...></iframe>
+```
+
+**Web Component** — use the `theme` attribute:
+```html
+<countdown-board theme="white"></countdown-board>
+```
+
+Priority order: element attribute / URL param → `config.json` → default (`amber`).
+
+To add a new theme, create `themes/yourtheme.css` defining the CSS custom properties (use `amber.css` as a template), then reference it by filename without the extension.
+
+---
+
 ## Updating the deadline
 
 Edit `config.json` and push. The widget polls every 60 seconds — no redeployment needed.
@@ -65,8 +93,10 @@ Edit `config.json` and push. The widget polls every 60 seconds — no redeployme
 | `originalDeadline` | The original target — **do not change this** |
 | `deadline` | The current target — update this when the deadline changes |
 | `description` | Scrolling marquee text |
-| `borderColour1` | Outer border colour (any CSS colour value) |
-| `borderColour2` | Inner border colour (any CSS colour value) |
+| `theme` | Colour theme: `amber` (default), `white`, `green` |
+| `borderColour1` | Optional outer border override (any CSS colour, e.g. `"#003087"`) |
+| `borderColour2` | Optional inner border override |
+| `textColour` | Optional text colour override |
 
 **Status logic:** if `deadline` is later than `originalDeadline`, the widget switches from **ON TIME** (green) to **DELAYED +Xd Yh** (red) automatically.
 
