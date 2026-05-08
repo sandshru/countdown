@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GBR Countdown</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --amber:      #f5a623;
+      --amber-dim:  #b07010;
+      --amber-dark: #6a3e08;
+      --green:      #00cc44;
+      --red:        #ff4040;
+      --bg:         #050505;
+      --bg-alt:     #070707;
+      --border:     #1c1c1c;
+      --glow:       rgba(245, 166, 35, 0.45);
+    }
+
+    body {
+      background: #000;
+      font-family: 'VT323', 'Courier New', monospace;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* ── Board shell ── */
+    .board {
+      width: 100%;
+      background: var(--bg);
+      color: var(--amber);
+      border-bottom: 2px solid var(--border);
+      overflow: hidden;
+    }
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 12px 28px;
+      background: var(--bg-alt);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .led {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber), 0 0 16px rgba(245,166,35,0.4);
+      margin-top: 7px;
+      flex-shrink: 0;
+    }
+
+    .station-name {
+      font-size: clamp(24px, 3.8vw, 40px);
+      line-height: 1.1;
+      letter-spacing: 4px;
+      text-shadow: 0 0 10px var(--glow);
+    }
+
+    .event-subheading {
+      font-size: clamp(15px, 2vw, 24px);
+      color: var(--amber-dim);
+      letter-spacing: 1px;
+      margin-top: 2px;
+    }
+
+    .header-right {
+      text-align: right;
+      padding-top: 2px;
+    }
+
+    .current-date {
+      font-size: clamp(15px, 2vw, 22px);
+      color: var(--amber-dim);
+      letter-spacing: 1px;
+    }
+
+    .current-time {
+      font-size: clamp(24px, 3.2vw, 36px);
+      letter-spacing: 3px;
+      text-shadow: 0 0 8px var(--glow);
+    }
+
+    /* ── Countdown digits ── */
+    .countdown-area {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .countdown-unit {
+      flex: 1;
+      text-align: center;
+      padding: 18px 12px 14px;
+    }
+
+    .countdown-unit + .countdown-unit {
+      border-left: 1px solid var(--border);
+    }
+
+    .unit-label {
+      font-size: clamp(14px, 2vw, 20px);
+      color: var(--amber-dark);
+      letter-spacing: 5px;
+      margin-bottom: 4px;
+    }
+
+    .unit-value {
+      font-size: clamp(60px, 12vw, 130px);
+      line-height: 0.9;
+      text-shadow:
+        0 0 8px var(--glow),
+        0 0 24px rgba(245, 166, 35, 0.12);
+    }
+
+    /* ── Info / status row ── */
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 28px;
+      background: var(--bg-alt);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .until-text {
+      font-size: clamp(15px, 2vw, 22px);
+      color: var(--amber-dim);
+      letter-spacing: 1px;
+    }
+
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: clamp(17px, 2.2vw, 26px);
+      letter-spacing: 2px;
+    }
+
+    .status-badge.on-time { color: var(--green); }
+    .status-badge.delayed { color: var(--red); }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 6px currentColor;
+      flex-shrink: 0;
+    }
+
+    /* ── Marquee ── */
+    .marquee-wrap {
+      overflow: hidden;
+      background: #030303;
+      padding: 7px 0;
+    }
+
+    .marquee-track {
+      display: inline-block;
+      white-space: nowrap;
+      padding-left: 100%;
+      font-size: clamp(15px, 2vw, 21px);
+      color: var(--amber-dim);
+      letter-spacing: 1px;
+      animation: scroll-left 50s linear infinite;
+    }
+
+    @keyframes scroll-left {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-100%); }
+    }
+
+    .marquee-wrap.flickering {
+      animation: flicker 0.12s steps(2, end) 5;
+    }
+
+    @keyframes flicker {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.1; }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 540px) {
+      .header {
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px 16px;
+      }
+      .header-right { text-align: left; }
+      .info-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        padding: 8px 16px;
+      }
+      .countdown-unit { padding: 12px 6px; }
+      .unit-value { font-size: clamp(44px, 16vw, 100px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="board">
+
+    <div class="header">
+      <div class="header-left">
+        <div class="led"></div>
+        <div>
+          <div class="station-name" id="stationName">GREAT BRITISH RAILWAYS</div>
+          <div class="event-subheading" id="eventSubheading">Great British Railways Go-Live</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="current-date" id="currentDate">&nbsp;</div>
+        <div class="current-time" id="currentTime">&nbsp;</div>
+      </div>
+    </div>
+
+    <div class="countdown-area">
+      <div class="countdown-unit">
+        <div class="unit-label">DAYS</div>
+        <div class="unit-value" id="days">---</div>
+      </div>
+      <div class="countdown-unit">
+        <div class="unit-label">HRS</div>
+        <div class="unit-value" id="hours">--</div>
+      </div>
+      <div class="countdown-unit">
+        <div class="unit-label">MIN</div>
+        <div class="unit-value" id="minutes">--</div>
+      </div>
+      <div class="countdown-unit">
+        <div class="unit-label">SEC</div>
+        <div class="unit-value" id="seconds">--</div>
+      </div>
+    </div>
+
+    <div class="info-row">
+      <div class="until-text" id="untilText">Until: 2027-01-01 00:00 GMT</div>
+      <div class="status-badge on-time" id="statusBadge">
+        <div class="status-dot"></div>
+        <span id="statusText">ON TIME</span>
+      </div>
+    </div>
+
+    <div class="marquee-wrap" id="marqueeWrap">
+      <div class="marquee-track" id="marqueeTrack"></div>
+    </div>
+
+  </div>
+
+  <script>
+    'use strict';
+
+    const CONFIG_URL  = 'https://sandshru.github.io/countdown/config.json';
+    const POLL_MS     = 60_000;
+
+    const DEFAULTS = {
+      eventName:        'Great British Railways Go-Live',
+      stationName:      'GREAT BRITISH RAILWAYS',
+      originalDeadline: '2027-01-01T00:00:00',
+      deadline:         '2027-01-01T00:00:00',
+      timezone:         'Europe/London',
+      description:      "The next chapter in Britain's railway history begins.",
+    };
+
+    let cfg = { ...DEFAULTS };
+
+    // ── Config fetch ─────────────────────────────────────────────────────────
+
+    async function fetchConfig() {
+      try {
+        const res = await fetch(CONFIG_URL + '?t=' + Date.now());
+        if (!res.ok) return;
+        const data = await res.json();
+        cfg = { ...DEFAULTS, ...data };
+        applyConfig();
+      } catch { /* keep last-known config; no error surfaced to user */ }
+    }
+
+    function applyConfig() {
+      document.getElementById('stationName').textContent     = cfg.stationName;
+      document.getElementById('eventSubheading').textContent = cfg.eventName;
+
+      const deadline = new Date(cfg.deadline);
+      const dateStr  = deadline.toISOString().slice(0, 16).replace('T', ' ') + ' GMT';
+      document.getElementById('untilText').textContent = 'Until: ' + dateStr;
+
+      // Status: ON TIME unless deadline has slipped past originalDeadline
+      const original = new Date(cfg.originalDeadline);
+      const slipMs   = deadline - original;
+      const badge    = document.getElementById('statusBadge');
+      const statusEl = document.getElementById('statusText');
+
+      if (slipMs > 0) {
+        const slipDays = Math.floor(slipMs / 86_400_000);
+        const slipHrs  = Math.floor((slipMs % 86_400_000) / 3_600_000);
+        let label = 'DELAYED';
+        if (slipDays > 0) label += ' +' + slipDays + 'd';
+        if (slipHrs  > 0) label += ' ' + slipHrs  + 'h';
+        badge.className      = 'status-badge delayed';
+        statusEl.textContent = label;
+      } else {
+        badge.className      = 'status-badge on-time';
+        statusEl.textContent = 'ON TIME';
+      }
+
+      // Marquee
+      const gap  = '\u00a0'.repeat(12);
+      const text = `>>> ${cfg.description}${gap}${cfg.eventName} Countdown${gap}`;
+      document.getElementById('marqueeTrack').textContent = text;
+    }
+
+    // ── Clock & countdown ────────────────────────────────────────────────────
+
+    const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+    function p2(n) { return String(n).padStart(2, '0'); }
+
+    function tick() {
+      const now = new Date();
+
+      document.getElementById('currentDate').textContent =
+        `${DOW[now.getDay()]} ${p2(now.getDate())} ${MON[now.getMonth()]} ${now.getFullYear()}`;
+      document.getElementById('currentTime').textContent =
+        `${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`;
+
+      let diff = Math.max(0, new Date(cfg.deadline) - now);
+      const days = Math.floor(diff / 86_400_000); diff %= 86_400_000;
+      const hrs  = Math.floor(diff /  3_600_000); diff %=  3_600_000;
+      const mins = Math.floor(diff /     60_000); diff %=     60_000;
+      const secs = Math.floor(diff /      1_000);
+
+      document.getElementById('days').textContent    = days;
+      document.getElementById('hours').textContent   = p2(hrs);
+      document.getElementById('minutes').textContent = p2(mins);
+      document.getElementById('seconds').textContent = p2(secs);
+    }
+
+    // ── Marquee flicker ───────────────────────────────────────────────────────
+
+    function triggerFlicker() {
+      const wrap = document.getElementById('marqueeWrap');
+      wrap.classList.remove('flickering');
+      void wrap.offsetWidth; // force reflow so animation restarts cleanly
+      wrap.classList.add('flickering');
+      wrap.addEventListener('animationend', () => wrap.classList.remove('flickering'), { once: true });
+    }
+
+    setInterval(triggerFlicker, 20_000);
+
+    // ── Boot ─────────────────────────────────────────────────────────────────
+
+    applyConfig();          // render defaults immediately (no flash of empty state)
+    fetchConfig();          // then overlay with live config
+    setInterval(fetchConfig, POLL_MS);
+
+    tick();
+    setInterval(tick, 1_000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Countdown — Embed Template</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #111;
+      color: #ccc;
+      margin: 0;
+      padding: 32px 24px;
+      max-width: 900px;
+      margin-inline: auto;
+    }
+
+    h1 { color: #fff; font-size: 1.4rem; margin-bottom: 4px; font-weight: 500; }
+    p  { font-size: 0.9rem; color: #888; margin-bottom: 24px; }
+
+    .widget-frame { width: 100%; border: none; display: block; margin-bottom: 40px; }
+
+    h2 { color: #fff; font-size: 1rem; margin-bottom: 8px; font-weight: 500; }
+
+    .snippet-block {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+      padding: 16px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .snippet-label { font-size: 0.75rem; color: #555; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+
+    pre { margin: 0; font-family: 'Courier New', monospace; font-size: 0.82rem; color: #b5cea8; white-space: pre-wrap; word-break: break-all; }
+
+    .copy-btn {
+      position: absolute; top: 12px; right: 12px;
+      background: #2a2a2a; border: 1px solid #3a3a3a;
+      color: #888; font-size: 0.75rem; padding: 4px 10px;
+      border-radius: 4px; cursor: pointer;
+    }
+    .copy-btn:hover { background: #333; color: #ccc; }
+
+    .note { font-size: 0.8rem; color: #666; margin-bottom: 32px; line-height: 1.6; }
+    code { background: #1e1e1e; padding: 1px 5px; border-radius: 3px; font-size: 0.8rem; color: #ce9178; }
+  </style>
+</head>
+<body>
+
+  <h1>Countdown Widget</h1>
+  <p>Live preview below. Use one of the snippets to embed it in your page.</p>
+
+  <iframe
+    class="widget-frame"
+    src="https://sandshru.github.io/countdown/"
+    height="280"
+    title="Countdown"
+    loading="lazy"
+  ></iframe>
+
+  <h2>Method 1 — iframe (works everywhere)</h2>
+  <div class="snippet-block">
+    <div class="snippet-label">Copy &amp; paste into any page</div>
+    <button class="copy-btn" onclick="copySnippet(this)">Copy</button>
+    <pre>&lt;iframe
+  src="https://sandshru.github.io/countdown/"
+  width="100%"
+  height="280"
+  style="border:none;display:block;"
+  title="Countdown"
+  loading="lazy"
+&gt;&lt;/iframe&gt;</pre>
+  </div>
+  <p class="note">Works in SharePoint (Insert → Embed), Teams tabs, Confluence, and plain HTML pages. Adjust <code>height</code> to suit your layout.</p>
+
+  <h2>Method 2 — Web Component (for HTML/JS pages)</h2>
+  <div class="snippet-block">
+    <div class="snippet-label">Add both lines to your page</div>
+    <button class="copy-btn" onclick="copySnippet(this)">Copy</button>
+    <pre>&lt;script src="https://sandshru.github.io/countdown/widget.js"&gt;&lt;/script&gt;
+&lt;countdown-board&gt;&lt;/countdown-board&gt;</pre>
+  </div>
+  <p class="note">
+    Renders inline with your page — no iframe border or scroll restrictions.
+    To point at a different config file: <code>&lt;countdown-board config-url="https://your-host/config.json"&gt;&lt;/countdown-board&gt;</code>
+  </p>
+
+  <script>
+    function copySnippet(btn) {
+      const pre = btn.closest('.snippet-block').querySelector('pre');
+      navigator.clipboard.writeText(pre.textContent).then(() => {
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = 'Copy', 2000);
+      });
+    }
+  </script>
+
+</body>
+</html>
